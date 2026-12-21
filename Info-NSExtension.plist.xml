@@ -1,0 +1,31 @@
+<!-- Info.plist de la extensión (target KeyboardExtension).
+     Xcode genera el resto de claves (CFBundleName, versiones…). Comprueba/ajusta este bloque.
+     Alternativa: Target → Info → "NSExtension" en el editor visual. -->
+<key>CFBundleDisplayName</key>
+<string>Traductor</string>
+
+<key>NSExtension</key>
+<dict>
+    <key>NSExtensionAttributes</key>
+    <dict>
+        <!-- true: este teclado puede escribir caracteres ASCII (letras latinas) -->
+        <key>IsASCIICapable</key>
+        <true/>
+        <key>PrefersRightToLeft</key>
+        <false/>
+        <key>PrimaryLanguage</key>
+        <string>es-MX</string>
+
+        <!-- ★ Imprescindible para red (traducción), háptico y UserDefaults compartido.
+             Sin esto, URLSession falla dentro de la extensión.
+             Apple exige que el teclado siga escribiendo SIN acceso completo. -->
+        <key>RequestsOpenAccess</key>
+        <true/>
+    </dict>
+
+    <key>NSExtensionPointIdentifier</key>
+    <string>com.apple.keyboard-service</string>
+
+    <key>NSExtensionPrincipalClass</key>
+    <string>$(PRODUCT_MODULE_NAME).KeyboardViewController</string>
+</dict>
