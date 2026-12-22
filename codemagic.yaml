@@ -1,0 +1,30 @@
+workflows:
+  ios-unsigned-ipa:
+    name: iOS unsigned IPA
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build unsigned IPA
+        script: |
+          set -e
+          xcodebuild archive \
+            -project TranslateKeyboard.xcodeproj \
+            -scheme TranslateKeyboard \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$CM_BUILD_DIR/build/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY=""
+      - name: Package IPA
+        script: |
+          set -e
+          APP=$(find 
+"$CM_BUILD_DIR/build/App.xcarchive/Products/Applications" -maxdepth 1 
+-name "*.app" | head -1)
+          mkdir -p "$CM_BUILD_DIR/build/Payload"
+          cp -R "$APP" "$CM_BUILD_DIR/build/Payload/"
+          cd "$CM_BUILD_DIR/build"
+          zip -r -y App-unsigned.ipa Payload
+    artifacts:
+      - build/*.ipa
