@@ -157,7 +157,7 @@ final class KeyboardViewModel: ObservableObject {
         if let kb = p.keyboardType, blockedKeyboards.contains(kb) { return false }
 
         let blockedContent: [UITextContentType] = [.password, .newPassword, .oneTimeCode, .username, .emailAddress, .URL, .creditCardNumber]
-        if let t = p.textContentType, blockedContent.contains(t) { return false }
+        if let t = p.textContentType, blockedContent.contains(t!) { return false }
         return true
     }
 
