@@ -91,7 +91,7 @@ struct DeepLProvider: TranslationProvider {
 // MARK: - Servicio con caché (NSCache se vacía sola bajo presión de memoria)
 
 final class TranslationService {
-    static let shared = TranslationService(provider: GoogleTranslateProvider()) // ← o DeepLProvider()
+    static let shared = TranslationService(provider: MyMemoryProvider()) // ← o DeepLProvider()
 
     private let provider: TranslationProvider
     private let cache = NSCache<NSString, NSString>()
@@ -120,5 +120,36 @@ private extension String {
             .replacingOccurrences(of: "&amp;", with: "&")
             .replacingOccurrences(of: "&lt;", with: "<")
             .replacingOccurrences(of: "&gt;", with: ">")
+    }
+}
+
+// MARK: - MyMemory (sin API key, gratuito)
+
+struct MyMemoryProvider: TranslationProvider {
+    func translate(_ text: String, to target: Language) async throws -> String {
+        let source = "es"
+        let langpair = "\(source)|\(target.id)"
+
+        var components = URLComponents(string: "https://api.mymemory.translated.net/get")!
+        components.queryItems = [
+            URLQueryItem(name: "q", value: text),
+            URLQueryItem(name: "langpair", value: langpair)
+        ]
+
+        var request = URLRequest(url: components.url!)
+        request.httpMethod = "GET"
+
+        let (data, response) = try await translationSession.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard status == 200 else { throw TranslationError.http(status) }
+
+        struct Resp: Decodable {
+            struct RD: Decodable { let translatedText: String }
+            let responseData: RD
+        }
+        let decoded = try JSONDecoder().decode(Resp.self, from: data)
+        let result = decoded.responseData.translatedText
+        if result.isEmpty { throw TranslationError.emptyResponse }
+        return result
     }
 }
