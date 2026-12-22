@@ -63,6 +63,10 @@
 			isa = PBXBuildFile;
 			fileRef = 82CA62CD8EDBA57632D1EDC8;
 		};
+		1AB2B1999FFD8DAD36FF3648 = {
+			isa = PBXBuildFile;
+			fileRef = AC5D7D35E7CCB1381E31DD09;
+		};
 		3658C094C05D8D994ED75B17 = {
 			isa = PBXBuildFile;
 			fileRef = 7C30958EDACAC49AA908017A;
@@ -171,6 +175,12 @@
 			path = Secrets.swift;
 			sourceTree = "<group>";
 		};
+		AC5D7D35E7CCB1381E31DD09 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Breadcrumb.swift;
+			sourceTree = "<group>";
+		};
 		E6374E9D23614DFB1CF45C49 = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.xml;
@@ -240,6 +250,7 @@
 				91E02DAFA5F2EEC1F0CD95E7,
 				38DF18DA191F5B2234F5512B,
 				82CA62CD8EDBA57632D1EDC8,
+				AC5D7D35E7CCB1381E31DD09,
 				E6374E9D23614DFB1CF45C49,
 			);
 			path = KeyboardExtension;
@@ -383,6 +394,7 @@
 				FEF1CEF9DA4AD3B4DD721034,
 				E07B8FAD989FA8D067978686,
 				8C3436A6209E664AFFF24B41,
+				1AB2B1999FFD8DAD36FF3648,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -407,6 +419,8 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_PREVIEWS = NO;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				DEBUG_INFORMATION_FORMAT = dwarf;
@@ -433,6 +447,8 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_PREVIEWS = NO;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";

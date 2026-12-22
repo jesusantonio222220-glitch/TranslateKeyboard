@@ -42,10 +42,17 @@ final class KeyboardViewModel: ObservableObject {
     // MARK: - Ciclo de vida
 
     func refresh() {
+        Breadcrumb.mark("R1: leyendo hasFullAccess")
         hasFullAccess = controller?.hasFullAccess ?? false
-        targetLanguage = Language.byID(SharedSettings.targetLanguageID)
+        Breadcrumb.mark("R2: leyendo idioma guardado (SharedSettings)")
+        let saved = Language.byID(SharedSettings.targetLanguageID)
+        Breadcrumb.mark("R3: asignando targetLanguage")
+        targetLanguage = saved
+        Breadcrumb.mark("R4: updateAutoShift()")
         updateAutoShift()
+        Breadcrumb.mark("R5: scheduleTranslation()")
         scheduleTranslation()
+        Breadcrumb.mark("R6: refresh() terminado")
     }
 
     func textDidChange() {
@@ -128,8 +135,9 @@ final class KeyboardViewModel: ObservableObject {
     }
 
     private func updateAutoShift() {
-        guard mode == .letters, shift != .caps,
-              proxy?.autocapitalizationType == .sentences else { return }
+        // Versión simplificada (diagnóstico): NO lee rasgos del proxy como autocapitalizationType.
+        guard mode == .letters, shift != .caps else { return }
+        Breadcrumb.mark("S1: leyendo documentContextBeforeInput")
         let before = proxy?.documentContextBeforeInput ?? ""
         let atSentenceStart = before.isEmpty || before.hasSuffix("\n")
             || before.hasSuffix(". ") || before.hasSuffix("? ") || before.hasSuffix("! ")
@@ -148,21 +156,16 @@ final class KeyboardViewModel: ObservableObject {
         return line
     }
 
-    /// No traducir en campos sensibles (contraseñas, correos, URLs, números…).
+    /// Diagnóstico: antes leía keyboardType / textContentType / isSecureTextEntry del proxy.
+    /// Se desactiva temporalmente para descartar que esas lecturas provoquen el crash.
+    /// (Los campos de contraseña ya usan siempre el teclado del sistema.)
     private var shouldTranslateHere: Bool {
-        guard let p = proxy else { return false }
-        if p.isSecureTextEntry == true { return false }
-
-        let blockedKeyboards: [UIKeyboardType] = [.emailAddress, .URL, .numberPad, .phonePad, .decimalPad, .asciiCapableNumberPad]
-        if let kb = p.keyboardType, blockedKeyboards.contains(kb) { return false }
-
-        let blockedContent: [UITextContentType] = [.password, .newPassword, .oneTimeCode, .username, .emailAddress, .URL, .creditCardNumber]
-        if let t = p.textContentType, blockedContent.contains(t!) { return false }
-        return true
+        return proxy != nil
     }
 
     /// Debounce de 450 ms: cancela la petición anterior en cada pulsación.
     func scheduleTranslation() {
+        Breadcrumb.mark("T1: cancel + currentSegment()")
         translateTask?.cancel()
 
         let segment = currentSegment()
@@ -172,11 +175,13 @@ final class KeyboardViewModel: ObservableObject {
             if suppressed == segment { resetSuggestion(); return }
             suppressedSegment = nil
         }
+        Breadcrumb.mark("T2: comprobando condiciones")
         guard hasFullAccess, shouldTranslateHere, trimmed.count >= 2 else {
             resetSuggestion(); return
         }
 
         let target = targetLanguage
+        Breadcrumb.mark("T3: creando Task de traducción")
         translateTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 450_000_000)
             guard let self = self, !Task.isCancelled else { return }
